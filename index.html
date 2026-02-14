@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brightly — Қазақстанның #1 Оқу Платформасы | STEM, PISA, ҰБТ</title>
+    <meta name="description" content="15,000+ оқушы сенім артқан платформа. AI-негізделген жеке оқу траекториясы. 98% грантқа түсу нәтижесі.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4F46E5',
+                        secondary: '#7C3AED',
+                        accent: '#DB2777',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white text-gray-900 antialiased" x-data="app()" x-cloak>
+
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        .gradient-bg { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #DB2777 100%); }
+        .gradient-text { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #DB2777 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .gradient-soft { background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 50%, #FDF2F8 100%); }
+        
+        .card { background: white; border-radius: 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.05), 0 1px 2px rgba(0,0,0,0.1); border: 1px solid #f3f4f6; transition: all 0.3s ease; }
+        .card:hover { box-shadow: 0 10px 40px rgba(0,0,0,0.08); transform: translateY(-2px); }
+        
+        .btn-primary { background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%); color: white; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4); }
+        .btn-secondary { background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0; transition: all 0.3s ease; }
+        .btn-secondary:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        
+        .badge { display: inline-flex; align-items: center; padding: 0.375rem 0.875rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; }
+        .badge-primary { background: #EEF2FF; color: #4F46E5; }
+        .badge-success { background: #ECFDF5; color: #059669; }
+        .badge-warning { background: #FFFBEB; color: #D97706; }
+        
+        .progress-bar { height: 8px; background: #e5e7eb; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #4F46E5 0%, #7C3AED 100%); border-radius: 9999px; transition: width 0.5s ease; }
+        
+        .nav-link { color: #64748b; transition: color 0.2s; }
+        .nav-link:hover { color: #1e293b; }
+        
+        .float { animation: float 6s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .lesson-item { transition: all 0.2s; border-left: 3px solid transparent; }
+        .lesson-item:hover { background: #f8fafc; }
+        .lesson-item.active { background: #EEF2FF; border-left-color: #4F46E5; }
+        .lesson-item.completed { opacity: 0.7; }
+        
+        .quiz-option { padding: 1rem 1.25rem; border: 2px solid #e5e7eb; border-radius: 1rem; transition: all 0.2s; }
+        .quiz-option:hover { border-color: #c7d2fe; background: #fafafa; }
+        .quiz-option.selected { border-color: #4F46E5; background: #EEF2FF; }
+        
+        .category-card { cursor: pointer; transition: all 0.3s ease; }
+        .category-card:hover { transform: scale(1.02); }
+        .category-card.active { ring: 2px; ring-color: #4F46E5; }
+        
+        .stat-card { background: white; border-radius: 1rem; padding: 1.5rem; border: 1px solid #f3f4f6; }
+    </style>
+
+    <!-- ============ LANDING PAGE ============ -->
+    <div x-show="page === 'landing'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen">
+            
+            <!-- Navbar -->
+            <nav class="fixed w-full bg-white/95 backdrop-blur-md z-50 border-b border-gray-100">
+                <div class="max-w-6xl mx-auto px-6 h-20 flex justify-between items-center">
+                    <a href="#" class="flex items-center gap-3">
+                        <div class="relative">
+                            <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/>
+                                </svg>
+                            </div>
+                            <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-green-400 rounded-full border-2 border-white"></div>
+                        </div>
+                        <div>
+                            <span class="font-bold text-xl tracking-tight">Brightly</span>
+                            <span class="hidden sm:inline text-xs text-gray-400 ml-1">edu</span>
+                        </div>
+                    </a>
+                    
+                    <div class="hidden md:flex items-center gap-8">
+                        <a href="#features" class="nav-link text-sm font-medium">Мүмкіндіктер</a>
+                        <a href="#courses" class="nav-link text-sm font-medium">Курстар</a>
+                        <a href="#results" class="nav-link text-sm font-medium">Нәтижелер</a>
+                        <a href="#contact" class="nav-link text-sm font-medium">Байланыс</a>
+                    </div>
+                    
+                    <div class="flex items-center gap-3">
+                        <button @click="page = 'login'" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold">
+                            Кіру
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Hero Section -->
+            <section class="pt-32 pb-20 px-6 overflow-hidden">
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid lg:grid-cols-2 gap-16 items-center">
+                        <div class="animate-fadeIn">
+                            <div class="flex items-center gap-4 mb-8">
+                                <div class="flex -space-x-2">
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 border-2 border-white flex items-center justify-center text-xs text-white font-bold">А</div>
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 border-2 border-white flex items-center justify-center text-xs text-white font-bold">Б</div>
+                                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-600 border-2 border-white flex items-center justify-center text-xs text-white font-bold">Д</div>
+                                    <div class="w-8 h-8 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-xs text-gray-600 font-bold">+</div>
+                                </div>
+                                <div class="text-sm">
+                                    <span class="font-bold text-gray-900">15,847</span>
+                                    <span class="text-gray-500"> оқушы қосылды</span>
+                                </div>
+                            </div>
+                            
+                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] mb-6">
+                                Грантқа түсудің 
+                                <span class="gradient-text">ең оңай жолы</span>
+                            </h1>
+                            
+                            <p class="text-lg text-gray-600 leading-relaxed mb-8 max-w-lg">
+                                STEM, PISA, IUE, ҰБТ бағдарламалары бойынша AI-негізделген жеке дайындық. 
+                                <span class="font-semibold text-gray-900">98% оқушымыз грантқа түсті.</span>
+                            </p>
+                            
+                            <div class="flex flex-col sm:flex-row gap-4 mb-10">
+                                <button @click="page = 'login'" class="btn-primary px-8 py-4 rounded-2xl font-bold text-base flex items-center justify-center gap-2">
+                                    <span>Кіру</span>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                                    </svg>
+                                </button>
+                                <a href="#contact" class="btn-secondary px-8 py-4 rounded-2xl font-semibold text-base flex items-center justify-center gap-2">
+                                    <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                                    </svg>
+                                    <span>Байланысу</span>
+                                </a>
+                            </div>
+                            
+                            <div class="flex gap-8 pt-8 border-t border-gray-100">
+                                <div>
+                                    <div class="text-3xl font-extrabold text-gray-900">98%</div>
+                                    <div class="text-sm text-gray-500 mt-1">Грантқа түсті</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-extrabold text-gray-900">142+</div>
+                                    <div class="text-sm text-gray-500 mt-1">Балл орташа</div>
+                                </div>
+                                <div>
+                                    <div class="text-3xl font-extrabold text-gray-900">50+</div>
+                                    <div class="text-sm text-gray-500 mt-1">Курс</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative flex justify-center lg:justify-end">
+                            <div class="relative z-10">
+                                <div class="w-80 h-96 gradient-soft rounded-3xl p-8 float">
+                                    <div class="bg-white rounded-2xl p-6 shadow-lg mb-4">
+                                        <div class="flex items-center gap-3 mb-4">
+                                            <div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                                                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                                </svg>
+                                            </div>
+                                            <div>
+                                                <div class="font-bold text-gray-900">Айгерім</div>
+                                                <div class="text-xs text-green-500 font-medium">ҰБТ: 139 балл ✓</div>
+                                            </div>
+                                        </div>
+                                        <div class="space-y-2">
+                                            <div class="flex justify-between text-sm">
+                                                <span class="text-gray-500">Математика</span>
+                                                <span class="font-semibold">35/35</span>
+                                            </div>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 100%"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex gap-2 flex-wrap">
+                                        <span class="badge badge-success">🏆 Топ 1%</span>
+                                        <span class="badge badge-primary">🔥 30 күн streak</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="absolute -top-4 -right-4 bg-white rounded-2xl p-4 shadow-lg float" style="animation-delay: 0.5s">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-2xl">⭐</span>
+                                        <div>
+                                            <div class="font-bold">4.9/5</div>
+                                            <div class="text-xs text-gray-400">12K пікір</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="absolute -bottom-4 -left-8 bg-white rounded-2xl p-4 shadow-lg float" style="animation-delay: 1s">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-green-600" viewBox="0 0 24 24" fill="currentColor">
+                                                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                                            </svg>
+                                        </div>
+                                        <div>
+                                            <div class="text-green-600 font-bold">+25%</div>
+                                            <div class="text-xs text-gray-400">Нәтиже</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-primary/10 to-secondary/10 rounded-full blur-3xl"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Logos -->
+            <section class="py-12 border-y border-gray-100 bg-gray-50/50">
+                <div class="max-w-6xl mx-auto px-6">
+                    <p class="text-center text-sm text-gray-400 mb-8">Бізбен жұмыс істейтін серіктестер</p>
+                    <div class="flex flex-wrap justify-center items-center gap-x-12 gap-y-6">
+                        <div class="flex items-center gap-2 text-gray-300 hover:text-gray-400 transition">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l11 6 9-4.91V17h2V9M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82Z"/></svg>
+                            <span class="font-bold text-lg">NIS</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300 hover:text-gray-400 transition">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M21 5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            <span class="font-bold text-lg">BilimLand</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300 hover:text-gray-400 transition">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l.642.005c5.24.133 9.433 4.326 9.566 9.567L22.214 12l-.006.642c-.133 5.24-4.326 9.433-9.567 9.566L12 22.214l-.642-.006c-5.24-.133-9.433-4.326-9.566-9.567L1.786 12l.006-.642c.133-5.24 4.326-9.433 9.567-9.566L12 1.786V2zm0 2c-4.418 0-8 3.582-8 8s3.582 8 8 8 8-3.582 8-8-3.582-8-8-8zm3.536 4.464l1.414 1.414-5.658 5.658-2.83-2.83 1.414-1.414 1.416 1.416 4.244-4.244z"/></svg>
+                            <span class="font-bold text-lg">Daryn</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300 hover:text-gray-400 transition">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+                            <span class="font-bold text-lg">iTest</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-gray-300 hover:text-gray-400 transition">
+                            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor"><path d="M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"/></svg>
+                            <span class="font-bold text-lg">OnlineMektep</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Features -->
+            <section id="features" class="py-24 px-6">
+                <div class="max-w-6xl mx-auto">
+                    <div class="text-center mb-16">
+                        <span class="badge badge-primary mb-4">🚀 Мүмкіндіктер</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Неге мыңдаған оқушы <span class="gradient-text">бізді таңдайды?</span></h2>
+                        <p class="text-gray-500 max-w-2xl mx-auto">Заманауи технологиялар мен тәжірибелі ұстаздар команданы біріктіріп, сіздің табысыңыз үшін жұмыс істейміз</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">AI-тьютор</h3>
+                            <p class="text-gray-500 leading-relaxed">24/7 жеке көмекші. Түсінбеген тақырыпты қайта түсіндіріп, қосымша тапсырмалар береді.</p>
+                        </div>
+                        
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Толық аналитика</h3>
+                            <p class="text-gray-500 leading-relaxed">Әлсіз және күшті жақтарыңызды анықтап, дамуыңызды қадағалаймыз.</p>
+                        </div>
+                        
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Gamification</h3>
+                            <p class="text-gray-500 leading-relaxed">XP, деңгейлер, жетістіктер жүйесі арқылы оқу қызықты процеске айналады.</p>
+                        </div>
+                        
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Мобайл қолдау</h3>
+                            <p class="text-gray-500 leading-relaxed">Телефон, планшет, компьютер — кез-келген құрылғыда оқыңыз.</p>
+                        </div>
+                        
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Тәжірибелі ұстаздар</h3>
+                            <p class="text-gray-500 leading-relaxed">10+ жыл тәжірибесі бар, грант алған оқушылары бар педагогтар.</p>
+                        </div>
+                        
+                        <div class="card p-8 group cursor-pointer">
+                            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center mb-6 group-hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3">Кепілдік нәтиже</h3>
+                            <p class="text-gray-500 leading-relaxed">Мақсатқа жетпесеңіз — ақшаңызды қайтарамыз. Бұл біздің уәде.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Courses -->
+            <section id="courses" class="py-24 px-6 bg-gray-50">
+                <div class="max-w-6xl mx-auto">
+                    <div class="text-center mb-16">
+                        <span class="badge badge-primary mb-4">📚 Курстар</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Танымал <span class="gradient-text">бағдарламалар</span></h2>
+                        <p class="text-gray-500 max-w-2xl mx-auto">Әр курс мұқият дайындалып, нақты нәтижеге бағытталған</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="card overflow-hidden group cursor-pointer" @click="page = 'login'">
+                            <div class="h-40 bg-gradient-to-br from-indigo-100 via-purple-50 to-pink-100 relative flex items-center justify-center">
+                                <div class="text-5xl group-hover:scale-110 transition">📊</div>
+                                <div class="absolute top-3 left-3 badge badge-success text-xs">Бестселлер</div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-lg font-bold mb-1">PISA</h3>
+                                <p class="text-gray-500 text-sm mb-3">Халықаралық бағалау</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">28 сабақ</span>
+                                    <span class="text-primary font-semibold text-sm">Қарау →</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card overflow-hidden group cursor-pointer" @click="page = 'login'">
+                            <div class="h-40 bg-gradient-to-br from-cyan-100 via-blue-50 to-indigo-100 relative flex items-center justify-center">
+                                <div class="text-5xl group-hover:scale-110 transition">🎓</div>
+                                <div class="absolute top-3 left-3 badge badge-primary text-xs">Жаңа</div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-lg font-bold mb-1">IUE</h3>
+                                <p class="text-gray-500 text-sm mb-3">Университетке дайындық</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">35 сабақ</span>
+                                    <span class="text-primary font-semibold text-sm">Қарау →</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card overflow-hidden group cursor-pointer" @click="page = 'login'">
+                            <div class="h-40 bg-gradient-to-br from-green-100 via-emerald-50 to-teal-100 relative flex items-center justify-center">
+                                <div class="text-5xl group-hover:scale-110 transition">🔬</div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-lg font-bold mb-1">STEM</h3>
+                                <p class="text-gray-500 text-sm mb-3">Ғылым және технология</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">32 сабақ</span>
+                                    <span class="text-primary font-semibold text-sm">Қарау →</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card overflow-hidden group cursor-pointer" @click="page = 'login'">
+                            <div class="h-40 bg-gradient-to-br from-amber-100 via-orange-50 to-rose-100 relative flex items-center justify-center">
+                                <div class="text-5xl group-hover:scale-110 transition">🎯</div>
+                                <div class="absolute top-3 left-3 badge badge-warning text-xs">ТОП</div>
+                            </div>
+                            <div class="p-5">
+                                <h3 class="text-lg font-bold mb-1">ҰБТ</h3>
+                                <p class="text-gray-500 text-sm mb-3">Ұлттық тест</p>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-sm text-gray-400">45 сабақ</span>
+                                    <span class="text-primary font-semibold text-sm">Қарау →</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results -->
+            <section id="results" class="py-24 px-6">
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid lg:grid-cols-2 gap-16 items-center">
+                        <div>
+                            <span class="badge badge-primary mb-4">📊 Нәтижелер</span>
+                            <h2 class="text-3xl sm:text-4xl font-extrabold mb-6">Сандар өздері <span class="gradient-text">сөйлейді</span></h2>
+                            <p class="text-gray-500 mb-8 leading-relaxed">2020 жылдан бері мыңдаған оқушыға грантқа түсуге, олимпиадаларда жеңіске көмектестік.</p>
+                            
+                            <div class="grid grid-cols-2 gap-6">
+                                <div class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6">
+                                    <div class="text-4xl font-extrabold text-green-600 mb-2">15,847</div>
+                                    <div class="text-sm text-gray-600">Оқушы оқып жатыр</div>
+                                </div>
+                                <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6">
+                                    <div class="text-4xl font-extrabold text-blue-600 mb-2">98%</div>
+                                    <div class="text-sm text-gray-600">Грантқа түсті</div>
+                                </div>
+                                <div class="bg-gradient-to-br from-purple-50 to-violet-50 rounded-2xl p-6">
+                                    <div class="text-4xl font-extrabold text-purple-600 mb-2">142+</div>
+                                    <div class="text-sm text-gray-600">Орташа ҰБТ балл</div>
+                                </div>
+                                <div class="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-6">
+                                    <div class="text-4xl font-extrabold text-amber-600 mb-2">350+</div>
+                                    <div class="text-sm text-gray-600">Олимпиада жүлдегері</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <div class="bg-white rounded-3xl p-8 shadow-xl">
+                                <div class="flex items-center gap-4 mb-6">
+                                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-2xl text-white font-bold">А</div>
+                                    <div>
+                                        <div class="font-bold text-lg">Айгерім Сәрсенова</div>
+                                        <div class="text-sm text-gray-500">ҰБТ 2024 — 139 балл</div>
+                                    </div>
+                                </div>
+                                <blockquote class="text-gray-600 leading-relaxed mb-6">
+                                    "Brightly арқасында мен ҚазҰУ-ға грант алдым! Курстар өте түсінікті, AI-тьютор әрдайым көмектесті."
+                                </blockquote>
+                                <div class="flex items-center gap-4">
+                                    <div class="flex text-yellow-400">★★★★★</div>
+                                    <span class="text-sm text-gray-400">2 ай оқыды</span>
+                                </div>
+                            </div>
+                            <div class="absolute -z-10 -top-4 -right-4 w-full h-full gradient-bg rounded-3xl opacity-10"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section id="contact" class="py-24 px-6 bg-gray-50">
+                <div class="max-w-6xl mx-auto">
+                    <div class="text-center mb-16">
+                        <span class="badge badge-primary mb-4">📞 Байланыс</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold mb-4">Бізбен <span class="gradient-text">байланысыңыз</span></h2>
+                        <p class="text-gray-500 max-w-2xl mx-auto">Сұрақтарыңыз болса, бізге хабарласыңыз. Біз әрдайым көмектесуге дайынбыз!</p>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-3 gap-8 mb-12">
+                        <div class="card p-8 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Телефон</h3>
+                            <p class="text-gray-500 mb-4">Күнделікті 9:00 - 21:00</p>
+                            <a href="tel:+77001234567" class="text-primary font-semibold text-lg hover:underline">+7 700 123 45 67</a>
+                            <br>
+                            <a href="tel:+77272123456" class="text-primary font-semibold hover:underline">+7 727 212 34 56</a>
+                        </div>
+                        
+                        <div class="card p-8 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Email</h3>
+                            <p class="text-gray-500 mb-4">24 сағат ішінде жауап береміз</p>
+                            <a href="mailto:info@brightly.kz" class="text-primary font-semibold text-lg hover:underline">info@brightly.kz</a>
+                            <br>
+                            <a href="mailto:support@brightly.kz" class="text-primary font-semibold hover:underline">support@brightly.kz</a>
+                        </div>
+                        
+                        <div class="card p-8 text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-500 flex items-center justify-center mx-auto mb-6">
+                                <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold mb-2">Мекенжай</h3>
+                            <p class="text-gray-500 mb-4">Офиске келуге болады</p>
+                            <p class="text-gray-700 font-medium">Алматы қ., Абай даңғылы 150</p>
+                            <p class="text-gray-500 text-sm">Бизнес-орталық "Astana Tower", 5 қабат</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Social Media -->
+                    <div class="card p-8 text-center">
+                        <h3 class="text-xl font-bold mb-6">Әлеуметтік желілерде бізді табыңыз</h3>
+                        <div class="flex justify-center gap-4">
+                            <a href="https://instagram.com/brightly.kz" target="_blank" class="w-14 h-14 bg-gradient-to-br from-pink-500 to-rose-500 rounded-2xl flex items-center justify-center hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2m-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6m9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+                            </a>
+                            <a href="https://t.me/brightly_edu" target="_blank" class="w-14 h-14 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl flex items-center justify-center hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                            </a>
+                            <a href="https://wa.me/77001234567" target="_blank" class="w-14 h-14 bg-gradient-to-br from-green-400 to-green-600 rounded-2xl flex items-center justify-center hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            </a>
+                            <a href="https://youtube.com/@brightly_edu" target="_blank" class="w-14 h-14 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                            </a>
+                            <a href="https://tiktok.com/@brightly.edu" target="_blank" class="w-14 h-14 bg-gradient-to-br from-gray-800 to-black rounded-2xl flex items-center justify-center hover:scale-110 transition">
+                                <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="py-24 px-6">
+                <div class="max-w-4xl mx-auto">
+                    <div class="gradient-bg rounded-3xl p-12 sm:p-16 text-center text-white relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10">
+                            <div class="absolute top-0 right-0 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+                            <div class="absolute bottom-0 left-0 w-64 h-64 bg-white rounded-full blur-3xl"></div>
+                        </div>
+                        <div class="relative z-10">
+                            <h2 class="text-3xl sm:text-5xl font-extrabold mb-6">Болашағыңды бүгін баста!</h2>
+                            <p class="text-white/80 mb-10 text-lg max-w-xl mx-auto">15,000+ оқушы қатарына қосылып, грантқа түс.</p>
+                            <button @click="page = 'login'" class="bg-white text-primary px-10 py-5 rounded-2xl font-bold text-lg hover:scale-105 transition-transform shadow-lg inline-flex items-center gap-2">
+                                Кіру
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="bg-gray-900 text-white py-16 px-6">
+                <div class="max-w-6xl mx-auto">
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+                        <div>
+                            <div class="flex items-center gap-3 mb-6">
+                                <div class="w-10 h-10 rounded-xl gradient-bg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/>
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-xl">Brightly</span>
+                            </div>
+                            <p class="text-gray-400 text-sm leading-relaxed">Қазақстандағы #1 оқу платформасы. 2020 жылдан бері мыңдаған оқушыға көмектеспіз.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-4">Курстар</h4>
+                            <ul class="space-y-3 text-gray-400 text-sm">
+                                <li><a href="#" class="hover:text-white transition">PISA</a></li>
+                                <li><a href="#" class="hover:text-white transition">IUE</a></li>
+                                <li><a href="#" class="hover:text-white transition">STEM</a></li>
+                                <li><a href="#" class="hover:text-white transition">ҰБТ</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-4">Компания</h4>
+                            <ul class="space-y-3 text-gray-400 text-sm">
+                                <li><a href="#" class="hover:text-white transition">Біз туралы</a></li>
+                                <li><a href="#" class="hover:text-white transition">Вакансиялар</a></li>
+                                <li><a href="#" class="hover:text-white transition">Блог</a></li>
+                                <li><a href="#" class="hover:text-white transition">Құпиялылық</a></li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold mb-4">Байланыс</h4>
+                            <ul class="space-y-3 text-gray-400 text-sm">
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+                                    +7 700 123 45 67
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                                    info@brightly.kz
+                                </li>
+                                <li class="flex items-center gap-2">
+                                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+                                    Алматы, Абай даңғылы 150
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="border-t border-gray-800 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <p class="text-gray-500 text-sm">© 2026 Brightly. Барлық құқықтар қорғалған.</p>
+                        <div class="flex gap-6 text-sm text-gray-500">
+                            <a href="#" class="hover:text-white transition">Қолдану шарттары</a>
+                            <a href="#" class="hover:text-white transition">Құпиялылық</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ============ LOGIN PAGE ============ -->
+    <div x-show="page === 'login'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen flex items-center justify-center p-6 bg-gray-50">
+            <div class="absolute inset-0 pointer-events-none overflow-hidden">
+                <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-secondary/5 rounded-full blur-3xl"></div>
+            </div>
+            
+            <div class="bg-white p-10 rounded-3xl w-full max-w-md relative z-10 shadow-xl border border-gray-100 animate-fadeIn">
+                <div class="flex justify-center mb-8">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/>
+                            </svg>
+                        </div>
+                        <span class="font-bold text-2xl">Brightly</span>
+                    </div>
+                </div>
+                
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold mb-2">Қош келдіңіз!</h2>
+                    <p class="text-gray-500">Аккаунтқа кіріп, оқуды жалғастырыңыз</p>
+                </div>
+                
+                <form @submit.prevent="page = 'dashboard'" class="space-y-5">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Email немесе логин</label>
+                        <input type="text" required placeholder="example@mail.com" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Құпия сөз</label>
+                        <input type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary">
+                            <span class="text-gray-600">Есте сақтау</span>
+                        </label>
+                        <a href="#" class="text-primary font-medium hover:underline">Ұмыттыңыз ба?</a>
+                    </div>
+                    <button type="submit" class="w-full btn-primary py-4 rounded-xl font-semibold">
+                        Кіру
+                    </button>
+                </form>
+                
+                <button @click="page = 'landing'" class="w-full text-gray-400 text-sm font-medium py-4 mt-4 hover:text-gray-600 transition flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                    Басты бетке
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <div x-show="page === 'dashboard'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen bg-gray-50">
+            <!-- Top Navbar -->
+            <nav class="fixed w-full bg-white z-50 border-b border-gray-100 h-16">
+                <div class="h-full px-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <a href="#" @click.prevent="page = 'landing'" class="flex items-center gap-2">
+                            <div class="w-9 h-9 rounded-lg gradient-bg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3z"/>
+                                </svg>
+                            </div>
+                            <span class="font-bold text-lg hidden sm:block">Brightly</span>
+                        </a>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <!-- Tabs -->
+                        <div class="hidden md:flex items-center gap-1 bg-gray-100 rounded-xl p-1">
+                            <button @click="dashboardTab = 'courses'" :class="dashboardTab === 'courses' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'" class="px-4 py-2 rounded-lg text-sm font-medium transition">
+                                📚 Курстар
+                            </button>
+                            <button @click="dashboardTab = 'stats'" :class="dashboardTab === 'stats' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'" class="px-4 py-2 rounded-lg text-sm font-medium transition">
+                                📊 Статистика
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <button class="relative p-2 hover:bg-gray-100 rounded-xl transition">
+                            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                        </button>
+                        
+                        <div class="relative" @click.outside="profileOpen = false">
+                            <button @click="profileOpen = !profileOpen" class="flex items-center gap-3 p-2 hover:bg-gray-100 rounded-xl transition">
+                                <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold" x-text="user.avatar"></div>
+                                <span class="hidden sm:block text-sm font-medium" x-text="user.name"></span>
+                            </button>
+                            
+                            <div x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+                                <div class="px-4 py-3 border-b border-gray-100">
+                                    <p class="font-semibold" x-text="user.name"></p>
+                                    <p class="text-sm text-gray-500" x-text="user.email"></p>
+                                </div>
+                                <a href="#" @click.prevent="page = 'profile'; profileOpen = false" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition">
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                    <span class="text-sm">Профиль</span>
+                                </a>
+                                <a href="#" @click.prevent="page = 'landing'; profileOpen = false" class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 text-red-500 transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                    <span class="text-sm font-medium">Шығу</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="pt-16 p-6 lg:p-10">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Header -->
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-bold mb-2">Сәлем, <span class="gradient-text" x-text="user.name"></span>! 👋</h1>
+                            <p class="text-gray-500">Оқуды жалғастырып, жаңа биіктерге жетіңіз</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 px-4 py-2 rounded-xl flex items-center gap-2">
+                                <span class="text-xl">🔥</span>
+                                <span class="font-bold text-gray-900">12 күн</span>
+                                <span class="text-gray-500 text-sm">streak</span>
+                            </div>
+                            <div class="badge badge-primary">
+                                ⭐ 2,450 XP
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mobile Tabs -->
+                    <div class="md:hidden flex items-center gap-1 bg-gray-100 rounded-xl p-1 mb-6">
+                        <button @click="dashboardTab = 'courses'" :class="dashboardTab === 'courses' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'" class="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition">
+                            📚 Курстар
+                        </button>
+                        <button @click="dashboardTab = 'stats'" :class="dashboardTab === 'stats' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500'" class="flex-1 px-4 py-2 rounded-lg text-sm font-medium transition">
+                            📊 Статистика
+                        </button>
+                    </div>
+
+                    <!-- COURSES TAB -->
+                    <div x-show="dashboardTab === 'courses'" x-transition>
+                        <!-- Categories -->
+                        <div class="mb-8">
+                            <h2 class="text-xl font-bold mb-4">Бөлімдер</h2>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                                <template x-for="(cat, index) in categories" :key="index">
+                                    <button @click="selectedCategory = cat; page = 'category'" 
+                                        class="card p-5 text-center category-card hover:border-primary/30">
+                                        <div class="text-4xl mb-3" x-text="cat.icon"></div>
+                                        <h3 class="font-bold text-sm mb-1" x-text="cat.name"></h3>
+                                        <p class="text-xs text-gray-400" x-text="cat.lessons + ' сабақ'"></p>
+                                    </button>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Continue Learning -->
+                        <div class="card p-6 mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h2 class="font-bold text-lg">Жалғастыру</h2>
+                                <span class="text-sm text-gray-400">Соңғы белсенділік: бүгін</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 flex items-center justify-center text-3xl flex-shrink-0">📊</div>
+                                <div class="flex-1">
+                                    <h3 class="font-bold text-lg mb-1">PISA — Оқу сауаттылығы</h3>
+                                    <p class="text-gray-500 text-sm mb-3">Сабақ 5: Мәтінді талдау</p>
+                                    <div class="flex items-center gap-4">
+                                        <div class="flex-1 max-w-xs">
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" style="width: 45%"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-sm font-medium text-gray-600">45%</span>
+                                    </div>
+                                </div>
+                                <button @click="selectedCategory = categories[0]; page = 'category'" class="btn-primary px-6 py-3 rounded-xl font-semibold flex-shrink-0">
+                                    Жалғастыру →
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="card p-6">
+                            <h2 class="font-bold text-lg mb-4">Соңғы белсенділік</h2>
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div class="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-green-600" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">PISA — Сабақ 4 аяқталды</p>
+                                        <p class="text-xs text-gray-400">Бүгін, 14:30</p>
+                                    </div>
+                                    <span class="badge badge-success text-xs">+50 XP</span>
+                                </div>
+                                <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">IUE тесті — 85%</p>
+                                        <p class="text-xs text-gray-400">Кеше, 18:45</p>
+                                    </div>
+                                    <span class="badge badge-primary text-xs">+30 XP</span>
+                                </div>
+                                <div class="flex items-center gap-4 p-3 bg-gray-50 rounded-xl">
+                                    <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center">
+                                        <span class="text-lg">🔥</span>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="font-medium text-sm">12 күн streak!</p>
+                                        <p class="text-xs text-gray-400">2 күн бұрын</p>
+                                    </div>
+                                    <span class="badge badge-warning text-xs">Жетістік</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATISTICS TAB -->
+                    <div x-show="dashboardTab === 'stats'" x-transition>
+                        <!-- Overview Stats -->
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                            <div class="stat-card">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">📚</span>
+                                    <span class="text-green-500 text-sm font-medium">+12%</span>
+                                </div>
+                                <div class="text-2xl font-bold text-gray-900">24</div>
+                                <div class="text-sm text-gray-500">Аяқталған сабақ</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">⏱️</span>
+                                    <span class="text-green-500 text-sm font-medium">+8%</span>
+                                </div>
+                                <div class="text-2xl font-bold text-gray-900">18 сағ</div>
+                                <div class="text-sm text-gray-500">Оқу уақыты</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">📝</span>
+                                    <span class="text-green-500 text-sm font-medium">+5%</span>
+                                </div>
+                                <div class="text-2xl font-bold text-gray-900">87%</div>
+                                <div class="text-sm text-gray-500">Орташа тест нәтижесі</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-2xl">🔥</span>
+                                    <span class="text-amber-500 text-sm font-medium">Рекорд!</span>
+                                </div>
+                                <div class="text-2xl font-bold text-gray-900">12 күн</div>
+                                <div class="text-sm text-gray-500">Streak</div>
+                            </div>
+                        </div>
+
+                        <!-- Progress by Category -->
+                        <div class="card p-6 mb-8">
+                            <h2 class="font-bold text-lg mb-6">Бөлімдер бойынша прогресс</h2>
+                            <div class="space-y-5">
+                                <template x-for="(cat, index) in categories" :key="index">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl" :class="cat.bgClass" x-text="cat.icon"></div>
+                                        <div class="flex-1">
+                                            <div class="flex justify-between mb-2">
+                                                <span class="font-medium" x-text="cat.name"></span>
+                                                <span class="text-sm text-gray-500" x-text="cat.progress + '%'"></span>
+                                            </div>
+                                            <div class="progress-bar">
+                                                <div class="progress-fill" :style="'width:' + cat.progress + '%'"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+
+                        <!-- Weekly Activity -->
+                        <div class="grid lg:grid-cols-2 gap-6">
+                            <div class="card p-6">
+                                <h2 class="font-bold text-lg mb-6">Апталық белсенділік</h2>
+                                <div class="flex items-end justify-between h-40 gap-2">
+                                    <template x-for="(day, i) in weeklyActivity" :key="i">
+                                        <div class="flex-1 flex flex-col items-center gap-2">
+                                            <div class="w-full rounded-t-lg transition-all" :style="'height:' + day.hours * 15 + 'px'" :class="day.hours > 2 ? 'bg-gradient-to-t from-primary to-secondary' : 'bg-gray-200'"></div>
+                                            <span class="text-xs text-gray-500" x-text="day.day"></span>
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div class="card p-6">
+                                <h2 class="font-bold text-lg mb-6">Жетістіктер</h2>
+                                <div class="grid grid-cols-3 gap-4">
+                                    <div class="text-center p-3 bg-amber-50 rounded-xl">
+                                        <span class="text-3xl">🏆</span>
+                                        <p class="text-xs text-gray-600 mt-2">Топ 10%</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-green-50 rounded-xl">
+                                        <span class="text-3xl">🔥</span>
+                                        <p class="text-xs text-gray-600 mt-2">7 күн streak</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-blue-50 rounded-xl">
+                                        <span class="text-3xl">📚</span>
+                                        <p class="text-xs text-gray-600 mt-2">20 сабақ</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-purple-50 rounded-xl">
+                                        <span class="text-3xl">⭐</span>
+                                        <p class="text-xs text-gray-600 mt-2">2000 XP</p>
+                                    </div>
+                                    <div class="text-center p-3 bg-gray-100 rounded-xl opacity-50">
+                                        <span class="text-3xl">🔒</span>
+                                        <p class="text-xs text-gray-600 mt-2">Құпия</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ CATEGORY PAGE ============ -->
+    <div x-show="page === 'category'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen bg-gray-50">
+            <nav class="fixed w-full bg-white z-50 border-b border-gray-100 h-16">
+                <div class="h-full px-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <button @click="page = 'dashboard'" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <h1 class="font-bold" x-text="selectedCategory ? selectedCategory.name : ''"></h1>
+                    </div>
+                    
+                    <div class="relative" @click.outside="profileOpen = false">
+                        <button @click="profileOpen = !profileOpen" class="flex items-center gap-3 p-2 hover:bg-gray-100 rounded-xl transition">
+                            <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center text-white text-sm font-bold" x-text="user.avatar"></div>
+                        </button>
+                        <div x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
+                            <a href="#" @click.prevent="page = 'profile'; profileOpen = false" class="flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition">
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                <span class="text-sm">Профиль</span>
+                            </a>
+                            <a href="#" @click.prevent="page = 'landing'; profileOpen = false" class="flex items-center gap-3 px-4 py-3 hover:bg-red-50 text-red-500 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                                <span class="text-sm font-medium">Шығу</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="pt-16 p-6 lg:p-10">
+                <div class="max-w-4xl mx-auto">
+                    <!-- Category Header -->
+                    <div class="card p-8 mb-8">
+                        <div class="flex items-center gap-6 mb-6">
+                            <div class="w-20 h-20 rounded-2xl flex items-center justify-center text-5xl" :class="selectedCategory ? selectedCategory.bgClass : ''">
+                                <span x-text="selectedCategory ? selectedCategory.icon : ''"></span>
+                            </div>
+                            <div>
+                                <h2 class="text-2xl font-bold mb-2" x-text="selectedCategory ? selectedCategory.name : ''"></h2>
+                                <p class="text-gray-500" x-text="selectedCategory ? selectedCategory.description : ''"></p>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="bg-blue-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-blue-600" x-text="selectedCategory ? selectedCategory.lessons : 0"></div>
+                                <div class="text-sm text-gray-600">Сабақ</div>
+                            </div>
+                            <div class="bg-green-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-green-600" x-text="selectedCategory ? selectedCategory.progress + '%' : '0%'"></div>
+                                <div class="text-sm text-gray-600">Прогресс</div>
+                            </div>
+                            <div class="bg-purple-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-purple-600">~8</div>
+                                <div class="text-sm text-gray-600">Сағат</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between text-sm mb-2">
+                            <span class="text-gray-500">Жалпы прогресс</span>
+                            <span class="font-semibold" x-text="selectedCategory ? selectedCategory.progress + '%' : '0%'"></span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="'width:' + (selectedCategory ? selectedCategory.progress : 0) + '%'"></div>
+                        </div>
+                    </div>
+
+                    <!-- Lessons List -->
+                    <h3 class="font-bold text-lg mb-4">Сабақтар</h3>
+                    <div class="space-y-3">
+                        <template x-for="(lesson, i) in getCategoryLessons()" :key="lesson.id">
+                            <button @click="selectedLesson = lesson; currentQuestion = 0; selectedAnswer = null; page = 'lesson'" 
+                                class="card w-full text-left p-5 flex items-center gap-4 hover:border-primary/30">
+                                <div class="w-12 h-12 rounded-xl flex items-center justify-center font-bold"
+                                    :class="lesson.completed ? 'bg-green-100 text-green-600' : 'bg-gray-100 text-gray-500'">
+                                    <template x-if="!lesson.completed">
+                                        <span x-text="i + 1"></span>
+                                    </template>
+                                    <template x-if="lesson.completed">
+                                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                    </template>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="font-medium mb-1" x-text="lesson.title"></p>
+                                    <div class="flex items-center gap-3 text-sm text-gray-400">
+                                        <span x-text="lesson.type === 'video' ? '📹 Видео' : lesson.type === 'quiz' ? '📝 Тест' : '📖 Оқу'"></span>
+                                        <span>•</span>
+                                        <span x-text="lesson.duration"></span>
+                                    </div>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ LESSON PAGE ============ -->
+    <div x-show="page === 'lesson'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen bg-gray-50">
+            <nav class="fixed w-full bg-white z-50 border-b border-gray-100 h-16">
+                <div class="h-full px-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <button @click="page = 'category'" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <div>
+                            <h1 class="font-bold text-sm" x-text="selectedLesson ? selectedLesson.title : ''"></h1>
+                            <p class="text-xs text-gray-400" x-text="selectedCategory ? selectedCategory.name : ''"></p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-2">
+                        <button @click="prevLesson()" class="p-2 hover:bg-gray-100 rounded-xl transition disabled:opacity-50" :disabled="currentLessonIndex === 0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <span class="text-sm text-gray-500" x-text="(currentLessonIndex + 1) + '/' + getCategoryLessons().length"></span>
+                        <button @click="nextLesson()" class="p-2 hover:bg-gray-100 rounded-xl transition disabled:opacity-50" :disabled="currentLessonIndex === getCategoryLessons().length - 1">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="pt-16 p-6 lg:p-10">
+                <div class="max-w-3xl mx-auto">
+                    <!-- Quiz Mode -->
+                    <template x-if="selectedLesson && selectedLesson.type === 'quiz'">
+                        <div class="animate-fadeIn">
+                            <div class="card p-8">
+                                <div class="flex items-center justify-between mb-6">
+                                    <span class="badge badge-primary">📝 Тест</span>
+                                    <span class="text-sm text-gray-500">Сұрақ <span x-text="currentQuestion + 1"></span>/<span x-text="quizQuestions.length"></span></span>
+                                </div>
+                                
+                                <div class="progress-bar mb-8">
+                                    <div class="progress-fill" :style="'width:' + ((currentQuestion + 1) / quizQuestions.length * 100) + '%'"></div>
+                                </div>
+                                
+                                <h2 class="text-xl font-bold mb-8" x-text="quizQuestions[currentQuestion] ? quizQuestions[currentQuestion].question : ''"></h2>
+                                
+                                <div class="space-y-3 mb-8">
+                                    <template x-for="(option, i) in (quizQuestions[currentQuestion] ? quizQuestions[currentQuestion].options : [])" :key="i">
+                                        <button @click="selectedAnswer = i" 
+                                            class="quiz-option w-full text-left flex items-center gap-4"
+                                            :class="{'selected': selectedAnswer === i}">
+                                            <div class="w-8 h-8 rounded-full border-2 flex items-center justify-center font-medium text-sm"
+                                                :class="selectedAnswer === i ? 'border-primary bg-primary text-white' : 'border-gray-300'">
+                                                <span x-text="['A', 'B', 'C', 'D'][i]"></span>
+                                            </div>
+                                            <span x-text="option"></span>
+                                        </button>
+                                    </template>
+                                </div>
+                                
+                                <div class="flex justify-between">
+                                    <button @click="currentQuestion > 0 && (currentQuestion--, selectedAnswer = null)" 
+                                        class="btn-secondary px-6 py-3 rounded-xl font-medium"
+                                        :class="{'opacity-50 cursor-not-allowed': currentQuestion === 0}"
+                                        :disabled="currentQuestion === 0">
+                                        ← Артқа
+                                    </button>
+                                    <button @click="submitAnswer()" 
+                                        class="btn-primary px-8 py-3 rounded-xl font-semibold"
+                                        :disabled="selectedAnswer === null"
+                                        :class="{'opacity-50 cursor-not-allowed': selectedAnswer === null}">
+                                        <span x-text="currentQuestion < quizQuestions.length - 1 ? 'Келесі →' : 'Аяқтау ✓'"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                    
+                    <!-- Video/Reading Mode -->
+                    <template x-if="selectedLesson && selectedLesson.type !== 'quiz'">
+                        <div class="animate-fadeIn">
+                            <!-- Video placeholder -->
+                            <div class="card overflow-hidden mb-6">
+                                <div class="aspect-video bg-gray-900 flex items-center justify-center">
+                                    <div class="text-center text-white">
+                                        <div class="w-20 h-20 rounded-full bg-white/20 flex items-center justify-center mb-4 mx-auto cursor-pointer hover:bg-white/30 transition">
+                                            <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                        <p class="text-sm opacity-75">Видеоны ойнату</p>
+                                    </div>
+                                </div>
+                            
+                            <!-- Content -->
+                            <div class="card p-8 mb-6">
+                                <h2 class="text-2xl font-bold mb-6" x-text="selectedLesson ? selectedLesson.title : ''"></h2>
+                                
+                                <div class="prose prose-gray max-w-none">
+                                    <p class="text-gray-600 leading-relaxed mb-4">
+                                        Бұл сабақта сіз маңызды ұғымдармен танысасыз. Әр түсініктеме нақты мысалдармен берілген, оны меңгеру оңай болады.
+                                    </p>
+                                    <h3 class="text-lg font-bold mt-6 mb-3">Негізгі түсініктер</h3>
+                                    <ul class="space-y-2 text-gray-600">
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-primary mt-1">✓</span>
+                                            <span>Бірінші маңызды түсінік және оның қолданылуы</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-primary mt-1">✓</span>
+                                            <span>Екінші түсінік — практикалық мысалдар</span>
+                                        </li>
+                                        <li class="flex items-start gap-2">
+                                            <span class="text-primary mt-1">✓</span>
+                                            <span>Үшінші түсінік — есептер шығару</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="flex justify-between">
+                                <button @click="page = 'course'" class="btn-secondary px-6 py-3 rounded-xl font-medium">
+                                    ← Курсқа оралу
+                                </button>
+                                <button @click="completeLesson()" class="btn-primary px-8 py-3 rounded-xl font-semibold">
+                                    Аяқтау және келесі →
+                                </button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- ============ PROFILE PAGE ============ -->
+    <div x-show="page === 'profile'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100">
+        <div class="min-h-screen bg-gray-50">
+            <nav class="fixed w-full bg-white z-50 border-b border-gray-100 h-16">
+                <div class="h-full px-6 flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <button @click="page = 'dashboard'" class="p-2 hover:bg-gray-100 rounded-xl transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <h1 class="font-bold">Профиль</h1>
+                    </div>
+                </div>
+            </nav>
+
+            <main class="pt-16 p-6 lg:p-10">
+                <div class="max-w-2xl mx-auto">
+                    <div class="card p-8 mb-6">
+                        <div class="flex flex-col sm:flex-row items-center gap-6 mb-8">
+                            <div class="w-24 h-24 rounded-full gradient-bg flex items-center justify-center text-4xl font-bold text-white" x-text="user.avatar"></div>
+                            <div class="text-center sm:text-left">
+                                <h2 class="text-2xl font-bold" x-text="user.name"></h2>
+                                <p class="text-gray-500" x-text="user.email"></p>
+                                <div class="flex items-center justify-center sm:justify-start gap-2 mt-2">
+                                    <span class="badge badge-primary">Premium</span>
+                                    <span class="badge badge-success">🔥 12 күн streak</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-3 gap-4 mb-8">
+                            <div class="bg-gray-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-primary">2,450</div>
+                                <div class="text-sm text-gray-500">XP</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-green-600">24</div>
+                                <div class="text-sm text-gray-500">Сабақ</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-xl p-4 text-center">
+                                <div class="text-2xl font-bold text-purple-600">5</div>
+                                <div class="text-sm text-gray-500">Сертификат</div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-5">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Толық аты-жөні</label>
+                                <input type="text" x-model="user.name" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                <input type="email" x-model="user.email" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition">
+                            </div>
+                            <button class="w-full btn-primary py-4 rounded-xl font-semibold">
+                                Сақтау
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button @click="page = 'landing'" class="w-full card p-4 text-red-500 font-medium hover:bg-red-50 transition flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                        </svg>
+                        Аккаунттан шығу
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        function app() {
+            return {
+                page: 'landing',
+                profileOpen: false,
+                user: {
+                    name: 'Асхат Серік',
+                    email: 'ashat@example.com',
+                    avatar: 'А'
+                },
+                selectedCourse: null,
+                selectedLesson: null,
+                currentQuestion: 0,
+                selectedAnswer: null,
+                
+                courses: [
+                    { name: 'STEM', icon: '🔬', lessons: 12, progress: 75, bgClass: 'bg-gradient-to-br from-indigo-100 to-purple-100' },
+                    { name: 'PISA', icon: '📚', lessons: 10, progress: 45, bgClass: 'bg-gradient-to-br from-cyan-100 to-blue-100' },
+                    { name: 'ҰБТ', icon: '🎯', lessons: 15, progress: 60, bgClass: 'bg-gradient-to-br from-amber-100 to-orange-100' },
+                    { name: 'TIMSS', icon: '📊', lessons: 8, progress: 30, bgClass: 'bg-gradient-to-br from-green-100 to-emerald-100' },
+                    { name: 'Олимпиада', icon: '🏆', lessons: 12, progress: 0, bgClass: 'bg-gradient-to-br from-violet-100 to-purple-100' },
+                    { name: 'Ағылшын', icon: '🌍', lessons: 20, progress: 0, bgClass: 'bg-gradient-to-br from-rose-100 to-pink-100' }
+                ],
+                
+                lessons: [
+                    { id: 1, title: 'Кіріспе: Курс туралы', type: 'video', duration: '5 мин', completed: true },
+                    { id: 2, title: 'Негізгі түсініктер', type: 'reading', duration: '10 мин', completed: true },
+                    { id: 3, title: 'Тест: Негізгі түсініктер', type: 'quiz', duration: '15 мин', completed: true },
+                    { id: 4, title: 'Формулалар мен заңдар', type: 'video', duration: '12 мин', completed: true },
+                    { id: 5, title: 'Практикалық есептер', type: 'reading', duration: '15 мин', completed: true },
+                    { id: 6, title: 'Тест: Формулалар', type: 'quiz', duration: '20 мин', completed: true },
+                    { id: 7, title: 'Қосымша материалдар', type: 'video', duration: '8 мин', completed: false },
+                    { id: 8, title: 'Химиялық реакциялар', type: 'reading', duration: '15 мин', completed: false },
+                    { id: 9, title: 'Тест: Реакциялар', type: 'quiz', duration: '20 мин', completed: false },
+                    { id: 10, title: 'Лабораториялық жұмыс', type: 'video', duration: '25 мин', completed: false },
+                    { id: 11, title: 'Қайталау', type: 'reading', duration: '10 мин', completed: false },
+                    { id: 12, title: 'Қорытынды тест', type: 'quiz', duration: '30 мин', completed: false }
+                ],
+                
+                quizQuestions: [
+                    {
+                        question: 'Химиялық элементтердің периодтық жүйесін кім ашты?',
+                        options: ['Ньютон', 'Менделеев', 'Эйнштейн', 'Бор'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Судың химиялық формуласы қандай?',
+                        options: ['CO2', 'H2O', 'NaCl', 'O2'],
+                        correct: 1
+                    },
+                    {
+                        question: 'Атомның ядросында не бар?',
+                        options: ['Электрондар', 'Нейтрондар мен протондар', 'Тек протондар', 'Тек нейтрондар'],
+                        correct: 1
+                    },
+                    {
+                        question: 'pH=7 дегеніміз не?',
+                        options: ['Қышқыл орта', 'Сілтілік орта', 'Бейтарап орта', 'Белгісіз'],
+                        correct: 2
+                    },
+                    {
+                        question: 'Фотосинтез процесінде қандай газ бөлінеді?',
+                        options: ['CO2', 'N2', 'O2', 'H2'],
+                        correct: 2
+                    }
+                ],
+                
+                get currentLessonIndex() {
+                    if (!this.selectedLesson) return 0;
+                    const idx = this.lessons.findIndex(l => l.id === this.selectedLesson.id);
+                    return idx >= 0 ? idx : 0;
+                },
+                
+                prevLesson() {
+                    const idx = this.currentLessonIndex;
+                    if (idx > 0) {
+                        this.selectedLesson = this.lessons[idx - 1];
+                        this.currentQuestion = 0;
+                        this.selectedAnswer = null;
+                    }
+                },
+                
+                nextLesson() {
+                    const idx = this.currentLessonIndex;
+                    if (idx < this.lessons.length - 1) {
+                        this.selectedLesson = this.lessons[idx + 1];
+                        this.currentQuestion = 0;
+                        this.selectedAnswer = null;
+                    }
+                },
+                
+                submitAnswer() {
+                    if (this.selectedAnswer === null) return;
+                    
+                    if (this.currentQuestion < this.quizQuestions.length - 1) {
+                        this.currentQuestion++;
+                        this.selectedAnswer = null;
+                    } else {
+                        // Quiz completed
+                        if (this.selectedLesson) {
+                            this.selectedLesson.completed = true;
+                        }
+                        alert('🎉 Тест аяқталды! Сіз керемет нәтиже көрсеттіңіз!');
+                        this.nextLesson();
+                    }
+                },
+                
+                completeLesson() {
+                    if (this.selectedLesson) {
+                        this.selectedLesson.completed = true;
+                    }
+                    const idx = this.currentLessonIndex;
+                    if (idx < this.lessons.length - 1) {
+                        this.selectedLesson = this.lessons[idx + 1];
+                        this.currentQuestion = 0;
+                        this.selectedAnswer = null;
+                    } else {
+                        this.page = 'course';
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>
